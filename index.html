@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nusrath School Library</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;800;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+:root{--bg:#FBF7F0;--fg:#2D1B14;--muted:#8B7E74;--accent:#D4A853;--primary:#8B2252;--primary-lt:#A63A6B;--card:#FFF;--border:#E8DFD4;--ok:#2D8B57;--no:#C62828;--warn:#E65100;--sbg:#2D1B14;--stx:#E8DFD4}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--fg)}
+h1,h2,h3,h4{font-family:'Playfair Display',serif}
+.sidebar{width:250px;height:100vh;background:var(--sbg);color:var(--stx);position:fixed;top:0;left:0;z-index:40;display:flex;flex-direction:column;transition:transform .3s}
+.sidebar.hide{transform:translateX(-250px)}
+.nav-item{display:flex;align-items:center;gap:12px;padding:13px 20px;cursor:pointer;transition:all .15s;border-left:3px solid transparent;font-size:.95rem}
+.nav-item:hover,.nav-item.on{background:rgba(212,168,83,.12);border-left-color:var(--accent);color:var(--accent)}
+.nav-item i{width:20px;text-align:center}
+.main{margin-left:250px;min-height:100vh;transition:margin .3s}
+.main.wide{margin-left:0}
+.topbar{background:var(--card);border-bottom:1px solid var(--border);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:30}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;position:relative;overflow:hidden}
+.card:hover{box-shadow:0 6px 24px rgba(45,27,20,.07)}
+button{font-family:'DM Sans',sans-serif}
+.btn{padding:8px 16px;border-radius:8px;font-weight:600;cursor:pointer;transition:all .15s;border:none;font-size:.85rem;display:inline-flex;align-items:center;gap:6px}
+.btn-p{background:var(--primary);color:#fff}.btn-p:hover{background:var(--primary-lt)}
+.btn-a{background:var(--accent);color:var(--fg)}.btn-a:hover{background:#c49a48}
+.btn-g{background:var(--ok);color:#fff}.btn-g:hover{background:#24704a}
+.btn-r{background:var(--no);color:#fff}.btn-r:hover{background:#a12020}
+.btn-o{background:transparent;border:1.5px solid var(--border);color:var(--fg)}.btn-o:hover{border-color:var(--primary);color:var(--primary)}
+.btn-s{padding:5px 10px;font-size:.78rem}
+table{width:100%;border-collapse:collapse}
+th{background:#F5EFE6;font-weight:600;text-align:left;padding:11px 13px;font-size:.8rem;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);border-bottom:2px solid var(--border)}
+td{padding:10px 13px;border-bottom:1px solid var(--border);font-size:.88rem}
+tr:hover td{background:rgba(212,168,83,.04)}
+.tag{display:inline-block;padding:2px 9px;border-radius:16px;font-size:.73rem;font-weight:600}
+.tag-g{background:#e6f4ea;color:#1e7e34}.tag-r{background:#fde8e8;color:#c62828}.tag-b{background:#e3f2fd;color:#1565c0}.tag-y{background:#fff3e0;color:#e65100}
+.overlay{position:fixed;inset:0;background:rgba(45,27,20,.45);z-index:50;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.overlay.open{opacity:1;pointer-events:auto}
+.dialog{background:var(--card);border-radius:16px;padding:28px;max-width:560px;width:92%;max-height:85vh;overflow-y:auto;transform:scale(.92);transition:transform .2s;box-shadow:0 16px 50px rgba(0,0,0,.12)}
+.overlay.open .dialog{transform:scale(1)}
+.field{margin-bottom:14px}
+.field label{display:block;font-weight:600;margin-bottom:4px;font-size:.84rem}
+.field input,.field select,.field textarea{width:100%;padding:8px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:.88rem;font-family:'DM Sans',sans-serif;background:var(--bg);transition:border .15s}
+.field input:focus,.field select:focus{outline:none;border-color:var(--primary)}
+.toasts{position:fixed;top:18px;right:18px;z-index:90;display:flex;flex-direction:column;gap:8px}
+.toast{padding:12px 20px;border-radius:10px;color:#fff;font-weight:500;font-size:.88rem;box-shadow:0 4px 16px rgba(0,0,0,.12);display:flex;align-items:center;gap:8px;min-width:260px;animation:tsIn .25s ease}
+.toast-ok{background:var(--ok)}.toast-err{background:var(--no)}.toast-inf{background:#1565c0}
+@keyframes tsIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes tsOut{from{opacity:1}to{opacity:0}}
+.login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#2D1B14,#5C2E3E,#8B2252);position:relative;overflow:hidden}
+.login-screen::before{content:'';position:absolute;width:480px;height:480px;background:radial-gradient(circle,rgba(212,168,83,.14),transparent 70%);top:-140px;right:-140px;border-radius:50%}
+.login-box{background:rgba(255,255,255,.97);border-radius:20px;padding:40px;width:400px;max-width:92%;box-shadow:0 28px 70px rgba(0,0,0,.28);position:relative;z-index:1}
+.sbox{position:relative}.sbox input{padding-left:36px}.sbox i{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.report-wrap{background:#fff;padding:28px;border-radius:10px;border:1px solid var(--border)}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+.dot-on{background:var(--ok);animation:pu 2s infinite}.dot-off{background:var(--muted)}
+@keyframes pu{0%,100%{opacity:1}50%{opacity:.35}}
+.anim{animation:fadeUp .35s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.secret-tap{cursor:default;user-select:none;-webkit-user-select:none}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+
+/* ===== PRINT STYLES ===== */
+@media print{
+  .sidebar,.topbar,.noprint,.no-print{display:none!important}
+  .main{margin-left:0!important}
+  body{background:#fff!important;color:#000!important;font-size:11pt}
+  .report-wrap{box-shadow:none!important;border:none!important;padding:0!important;margin:0!important}
+  .report-wrap table{font-size:9pt}
+  .report-wrap th{background:#f0f0f0!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;padding:6pt 8pt;font-size:8pt}
+  .report-wrap td{padding:5pt 8pt}
+  .report-wrap .tag{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  /* Prevent thead repeating on every page */
+  thead{display:table-row-group!important}
+  /* Prevent rows from being split */
+  tr{page-break-inside:avoid}
+  /* Report header only once */
+  .rpt-header{page-break-after:avoid}
+  @page{margin:15mm 12mm}
+}
+@media(max-width:768px){.sidebar{transform:translateX(-250px)}.sidebar.mob{transform:translateX(0)}.main{margin-left:0!important}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="loginPage" class="login-screen">
+<div class="login-box">
+  <div class="text-center mb-6">
+    <div class="inline-flex items-center justify-center w-16 h-16 rounded-full mb-4" style="background:linear-gradient(135deg,var(--primary),var(--accent))"><i class="fas fa-book-open text-2xl text-white"></i></div>
+    <h1 class="text-3xl font-bold" style="color:var(--primary)">Nusrath School Library</h1>
+    <p class="text-sm mt-1" style="color:var(--muted)">Management System</p>
+  </div>
+  <div class="field"><label>Password</label>
+    <div style="position:relative"><input id="pwInput" type="password" placeholder="Enter password" onkeydown="if(event.key==='Enter')doLogin()">
+    <button id="pwToggleBtn" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#999"><i class="fas fa-eye" id="pwEye"></i></button></div>
+  </div>
+  <button id="loginBtn" class="btn btn-p" style="width:100%;justify-content:center;font-size:1rem;padding:12px;margin-top:8px"><i class="fas fa-sign-in-alt"></i> Login</button>
+  <p id="loginErr" style="color:var(--no);font-size:.88rem;margin-top:10px;text-align:center;display:none"></p>
+</div>
+</div>
+
+<!-- APP SHELL -->
+<div id="appPage" style="display:none">
+<aside id="sidebarEl" class="sidebar">
+  <div style="padding:18px 20px;border-bottom:1px solid rgba(255,255,255,.08)">
+    <div style="display:flex;align-items:center;gap:11px">
+      <div style="width:38px;height:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--primary),var(--accent))"><i class="fas fa-book-open text-white"></i></div>
+      <div><h3 style="font-family:'Playfair Display',serif;font-weight:700;font-size:1.05rem;color:var(--accent)">Nusrath Library</h3><div style="display:flex;align-items:center;gap:5px;font-size:.7rem;color:var(--muted)"><span id="statusDot" class="dot dot-off"></span><span id="statusTxt">Local</span></div></div>
+    </div>
+  </div>
+  <nav style="flex:1;padding:14px 0;overflow-y:auto" id="navBar">
+    <div class="nav-item on" data-v="dashboard"><i class="fas fa-th-large"></i> Dashboard</div>
+    <div class="nav-item" data-v="books"><i class="fas fa-book"></i> Books</div>
+    <div class="nav-item" data-v="members"><i class="fas fa-users"></i> Members</div>
+    <div class="nav-item" data-v="transactions"><i class="fas fa-exchange-alt"></i> Issue &amp; Return</div>
+    <div class="nav-item" data-v="classes"><i class="fas fa-chalkboard"></i> Classes</div>
+    <div class="nav-item" data-v="fines"><i class="fas fa-coins"></i> Fines</div>
+    <div class="nav-item" data-v="reports"><i class="fas fa-print"></i> Reports</div>
+    <div class="nav-item" data-v="settings"><i class="fas fa-cog"></i> Settings</div>
+  </nav>
+  <div style="padding:12px 16px;border-top:1px solid rgba(255,255,255,.08)"><div class="nav-item" id="logoutBtn" style="padding:8px 0"><i class="fas fa-sign-out-alt"></i> Logout</div></div>
+</aside>
+<div id="mainEl" class="main">
+  <header class="topbar noprint">
+    <div style="display:flex;align-items:center;gap:14px"><button id="menuBtn" style="background:none;border:none;cursor:pointer;font-size:1.15rem;color:var(--fg)"><i class="fas fa-bars"></i></button><h2 id="pageTitle" style="font-family:'Playfair Display',serif;font-size:1.15rem;font-weight:700">Dashboard</h2></div>
+    <span id="dateStr" style="font-size:.85rem;color:var(--muted)"></span>
+  </header>
+  <div id="content" class="anim" style="padding:22px"></div>
+</div>
+</div>
+
+<div id="modalBg" class="overlay"><div class="dialog" id="dlgContent"></div></div>
+<div class="toasts" id="toastBox"></div>
+
+<script>
+/* ============================================
+   NUSRATH SCHOOL LIBRARY
+   Login: Nus@2030  or  admin123
+   ============================================ */
+
+/* ---- Secret tap & unlock state ---- */
+var secretTapCount = 0;
+var secretTapTimer = null;
+var secretUnlocked = false;   // reveals hidden sections in Settings
+var sheetsUnlocked = false;   // reveals Google Sheets link area
+
+/* ---- Utility Functions ---- */
+function uid() {
+  var a = 'abcdefghijklmnopqrstuvwxyz0123456789', s = '';
+  for (var i = 0; i < 10; i++) s += a[Math.floor(Math.random() * a.length)];
+  return 'id_' + s + '_' + Date.now();
+}
+
+function todayStr() {
+  return new Date().toISOString().split('T')[0];
+}
+
+function fmtD(v) {
+  if (!v || v === '*' || v === '') return '\u2014';
+  try {
+    return new Date(v + 'T00:00:00').toLocaleDateString('en-IN', {day:'2-digit', month:'short', year:'numeric'});
+  } catch(e) { return v; }
+}
+
+function addD(dt, n) {
+  var d = new Date(dt + 'T00:00:00');
+  d.setDate(d.getDate() + n);
+  return d.toISOString().split('T')[0];
+}
+
+function diffD(a, b) {
+  return Math.floor((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 864e5);
+}
+
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function money() {
+  return DB.data.settings.currency || '\u20B9';
+}
+
+/* ---- Toast Notification ---- */
+function msg(text, kind) {
+  kind = kind || 'ok';
+  var box = document.getElementById('toastBox');
+  var el = document.createElement('div');
+  el.className = 'toast toast-' + (kind === 'ok' ? 'ok' : kind === 'err' ? 'err' : 'inf');
+  var ic = kind === 'ok' ? 'check-circle' : kind === 'err' ? 'exclamation-circle' : 'info-circle';
+  el.innerHTML = '<i class="fas fa-' + ic + '"></i> ' + text;
+  box.appendChild(el);
+  setTimeout(function() {
+    el.style.animation = 'tsOut .25s forwards';
+    setTimeout(function() { el.remove(); }, 250);
+  }, 3200);
+}
+
+/* ---- Modal Dialog ---- */
+function openDlg(h) {
+  document.getElementById('dlgContent').innerHTML = h;
+  document.getElementById('modalBg').classList.add('open');
+}
+function closeDlg() {
+  document.getElementById('modalBg').classList.remove('open');
+}
+
+/* ---- Stat Card Widget ---- */
+function statCard(label, val, color, icon) {
+  return '<div class="card"><div style="position:absolute;top:0;left:0;width:4px;height:100%;background:' + color + ';border-radius:0 4px 4px 0"></div><div style="display:flex;justify-content:space-between;align-items:start"><div><p style="font-size:.84rem;color:var(--muted)">' + label + '</p><p style="font-size:1.6rem;font-weight:700;color:' + color + '">' + val + '</p></div>' + (icon ? '<div style="width:40px;height:40px;border-radius:10px;background:' + color + '15;display:flex;align-items:center;justify-content:center"><i class="fas fa-' + icon + '" style="color:' + color + ';font-size:1rem"></i></div>' : '') + '</div></div>';
+}
+
+/* ---- CSV Parser ---- */
+function csvParse(txt) {
+  if (!txt || !txt.trim()) return [];
+  var raw = txt.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  var lines = raw.trim().split('\n');
+  if (lines.length < 2) return [];
+  var hdr = csvLine(lines[0]).map(function(h) { return h.trim().replace(/^"|"$/g, ''); });
+  if (!hdr.length) return [];
+  var out = [];
+  for (var i = 1; i < lines.length; i++) {
+    var ln = lines[i].trim();
+    if (!ln) continue;
+    var vals = csvLine(ln);
+    var obj = {};
+    hdr.forEach(function(h, j) { obj[h] = vals[j] !== undefined ? vals[j].trim().replace(/^"|"$/g, '') : ''; });
+    out.push(obj);
+  }
+  return out;
+}
+
+function csvLine(s) {
+  var v = [], c = '', q = false;
+  for (var i = 0; i < s.length; i++) {
+    var ch = s[i];
+    if (ch === '"') {
+      if (q && i + 1 < s.length && s[i + 1] === '"') { c += '"'; i++; }
+      else q = !q;
+    } else if (ch === ',' && !q) { v.push(c); c = ''; }
+    else c += ch;
+  }
+  v.push(c);
+  return v;
+}
+
+function nk(k) {
+  return k.trim().replace(/[\s_\-\.]/g, '').toLowerCase();
+}
+
+/* CSV column mappings */
+var MEM_KEYS = {
+  name: ['name','student','studentname','sname'],
+  classId: ['class','classname','classid','section','division','std','standard'],
+  rollNo: ['roll','rollno','rollnumber','rollnum','admissionno','admissionnumber','admission','regno','idnumber','idno','serial','srno'],
+  phone: ['phone','mobile','phonenumber','contact','cell','phno','tel'],
+  email: ['email','emailaddress','mail','emailid']
+};
+
+var BOK_KEYS = {
+  title: ['title','book','booktitle','bookname','name'],
+  author: ['author','writer'],
+  isbn: ['isbn','isbn10','isbn13'],
+  category: ['category','genre','subject','type','cat','section'],
+  totalCopies: ['totalcopies','copies','total','qty','quantity','stock','noofcopies','number','num','count']
+};
+
+function normMem(row) {
+  var r = {name:'', classId:'', rollNo:'', phone:'', email:''};
+  Object.keys(row).forEach(function(k) {
+    var n = nk(k);
+    Object.keys(MEM_KEYS).forEach(function(f) {
+      if (n === f || MEM_KEYS[f].indexOf(n) >= 0) r[f] = row[k] || '';
+    });
+  });
+  return r;
+}
+
+function normBok(row) {
+  var r = {title:'', author:'', isbn:'', category:'', totalCopies:1};
+  Object.keys(row).forEach(function(k) {
+    var n = nk(k);
+    Object.keys(BOK_KEYS).forEach(function(f) {
+      if (n === f || BOK_KEYS[f].indexOf(n) >= 0) {
+        r[f] = (f === 'totalCopies') ? (Number(row[k]) || 1) : (row[k] || '');
+      }
+    });
+  });
+  return r;
+}
+
+/* Find or create class from a value */
+function findClassId(val) {
+  if (!val) return DB.data.classes.length ? DB.data.classes[0].id : '';
+  if (DB.data.classes.some(function(c) { return c.id === val; })) return val;
+  var exact = DB.data.classes.find(function(c) { return c.name.toLowerCase().trim() === val.toLowerCase().trim(); });
+  if (exact) return exact.id;
+  var part = DB.data.classes.find(function(c) { return c.name.toLowerCase().indexOf(val.toLowerCase().trim()) >= 0; });
+  if (part) return part.id;
+  if (val.trim()) {
+    var nc = DB.addClass({name: val.trim()});
+    if (API.url) API.addClass(nc);
+    msg('Created class "' + val.trim() + '"', 'inf');
+    return nc.id;
+  }
+  return DB.data.classes.length ? DB.data.classes[0].id : '';
+}
+
+/* ---- Google Sheets API ---- */
+var API = {
+  url: '',
+  tk: '',
+  req: function(act, pay) {
+    if (!this.url) return Promise.resolve(null);
+    pay = pay || {};
+    var body = {action: act, payload: pay};
+    if (act !== 'login') body.payload.token = this.tk;
+    return fetch(this.url, {method: 'POST', body: JSON.stringify(body)})
+      .then(function(r) { return r.json(); })
+      .catch(function() { return null; });
+  },
+  login: function(role, creds) {
+    var self = this;
+    return this.req('login', Object.assign({role: role}, creds)).then(function(r) {
+      if (r && r.ok) { self.tk = r.token; localStorage.setItem('atk', r.token); return r; }
+      return r;
+    });
+  },
+  getAll: function() { return this.req('getAll').then(function(r) { if (r && r.ok && r.data) return r.data; return null; }); },
+  addBook: function(r) { return this.req('addBook', {row: r}); },
+  updBook: function(r) { return this.req('updateBook', {row: r}); },
+  delBook: function(id) { return this.req('deleteBook', {id: id}); },
+  addMember: function(r) { return this.req('addMember', {row: r}); },
+  updMember: function(r) { return this.req('updateMember', {row: r}); },
+  delMember: function(id) { return this.req('deleteMember', {id: id}); },
+  addClass: function(r) { return this.req('addClass', {row: r}); },
+  delClass: function(id) { return this.req('deleteClass', {id: id}); },
+  addTx: function(r) { return this.req('addTx', {row: r}); },
+  updTx: function(r) { return this.req('updateTx', {row: r}); },
+  addFine: function(r) { return this.req('addFine', {row: r}); },
+  updFine: function(r) { return this.req('updateFine', {row: r}); },
+  saveCfg: function(s) { return this.req('saveSettings', {settings: s}); }
+};
+
+/* ---- Local Database ---- */
+var DB = {
+  data: {
+    books: [],
+    members: [],
+    classes: [],
+    transactions: [],
+    fines: [],
+    settings: {currency: '\u20B9', finePerDay: 2, issueDays: 14}
+  },
+
+  load: function() {
+    var s = localStorage.getItem('nsl_data');
+    if (s) {
+      try {
+        var d = JSON.parse(s);
+        this.data.books = d.books || [];
+        this.data.members = d.members || [];
+        this.data.classes = d.classes || [];
+        this.data.transactions = d.transactions || [];
+        this.data.fines = d.fines || [];
+        this.data.settings = Object.assign({currency: '\u20B9', finePerDay: 2, issueDays: 14}, d.settings || {});
+      } catch(e) { this.seed(); }
+    } else {
+      this.seed();
+    }
+    this.calcAvail();
+  },
+
+  save: function() {
+    localStorage.setItem('nsl_data', JSON.stringify(this.data));
+  },
+
+  calcAvail: function() {
+    var txs = this.data.transactions;
+    this.data.books.forEach(function(b) {
+      var issued = txs.filter(function(t) { return t.bookId === b.id && t.status === 'issued'; }).length;
+      b.availableCopies = Math.max(0, Number(b.totalCopies) - issued);
+    });
+    this.save();
+  },
+
+  seed: function() {
+    this.data.classes = [
+      {id: 'c_1a', name: '1A'},
+      {id: 'c_2b', name: '2B'},
+      {id: 'c_3c', name: '3C'}
+    ];
+    this.data.books = [
+      {id: uid(), title: 'The Adventures of Tom Sawyer', author: 'Mark Twain', isbn: '978-0141321103', category: 'Fiction', totalCopies: 5, availableCopies: 5, addedDate: todayStr()},
+      {id: uid(), title: 'A Brief History of Time', author: 'Stephen Hawking', isbn: '978-0553380163', category: 'Science', totalCopies: 3, availableCopies: 3, addedDate: todayStr()},
+      {id: uid(), title: 'Wings of Fire', author: 'A.P.J. Abdul Kalam', isbn: '978-8173711464', category: 'Autobiography', totalCopies: 4, availableCopies: 4, addedDate: todayStr()},
+      {id: uid(), title: 'The Jungle Book', author: 'Rudyard Kipling', isbn: '978-0141325293', category: 'Fiction', totalCopies: 6, availableCopies: 6, addedDate: todayStr()},
+      {id: uid(), title: 'General Knowledge 2024', author: 'Manohar Pandey', isbn: '978-9325280123', category: 'Reference', totalCopies: 10, availableCopies: 10, addedDate: todayStr()}
+    ];
+    this.data.members = [];
+    this.data.transactions = [];
+    this.data.fines = [];
+    this.save();
+  },
+
+  loadApi: function(d) {
+    if (d.books) this.data.books = d.books;
+    if (d.members) this.data.members = d.members;
+    if (d.classes) this.data.classes = d.classes;
+    if (d.tx) this.data.transactions = d.tx;
+    if (d.fines) this.data.fines = d.fines;
+    if (d.settings) {
+      var s = Array.isArray(d.settings) ? d.settings[0] : d.settings;
+      if (s) this.data.settings = {currency: s.currency || '\u20B9', finePerDay: Number(s.finePerDay) || 2, issueDays: Number(s.issueDays) || 14};
+    }
+    this.calcAvail();
+  },
+
+  className: function(id) {
+    var c = this.data.classes.find(function(c) { return c.id === id; });
+    return c ? c.name : '\u2014';
+  },
+  bookTitle: function(id) {
+    var b = this.data.books.find(function(b) { return b.id === id; });
+    return b ? b.title : '\u2014';
+  },
+  memberName: function(id) {
+    var m = this.data.members.find(function(m) { return m.id === id; });
+    return m ? m.name : '\u2014';
+  },
+
+  addBook: function(b) {
+    b.id = uid(); b.addedDate = todayStr(); b.availableCopies = Number(b.totalCopies);
+    this.data.books.push(b); this.calcAvail(); return b;
+  },
+  updBook: function(id, v) {
+    var i = this.data.books.findIndex(function(b) { return b.id === id; });
+    if (i >= 0) { Object.assign(this.data.books[i], v); this.calcAvail(); }
+  },
+  rmBook: function(id) {
+    this.data.books = this.data.books.filter(function(b) { return b.id !== id; }); this.save();
+  },
+
+  addMember: function(m) {
+    m.id = uid(); m.addedDate = todayStr();
+    this.data.members.push(m); this.save(); return m;
+  },
+  updMember: function(id, v) {
+    var i = this.data.members.findIndex(function(m) { return m.id === id; });
+    if (i >= 0) { Object.assign(this.data.members[i], v); this.save(); }
+  },
+  rmMember: function(id) {
+    this.data.members = this.data.members.filter(function(m) { return m.id !== id; }); this.save();
+  },
+
+  addClass: function(c) {
+    c.id = uid(); this.data.classes.push(c); this.save(); return c;
+  },
+  rmClass: function(id) {
+    this.data.classes = this.data.classes.filter(function(c) { return c.id !== id; }); this.save();
+  },
+
+  issueBook: function(bid, mid) {
+    this.calcAvail();
+    var b = this.data.books.find(function(x) { return x.id === bid; });
+    if (!b || Number(b.availableCopies) <= 0) return null;
+    var tx = {
+      id: uid(), bookId: bid, memberId: mid,
+      issueDate: todayStr(), dueDate: addD(todayStr(), this.data.settings.issueDays),
+      returnDate: '', status: 'issued', fineAmount: 0, fineStatus: ''
+    };
+    this.data.transactions.push(tx); this.calcAvail(); return tx;
+  },
+
+  returnBook: function(tid) {
+    var tx = this.data.transactions.find(function(t) { return t.id === tid; });
+    if (!tx || tx.status === 'returned') return null;
+    tx.returnDate = todayStr();
+    tx.status = 'returned';
+    var od = diffD(tx.dueDate, tx.returnDate);
+    if (od > 0) {
+      var fa = od * Number(this.data.settings.finePerDay);
+      tx.fineAmount = fa;
+      tx.fineStatus = 'unpaid';
+      this.data.fines.push({
+        id: uid(), txId: tx.id, bookId: tx.bookId, memberId: tx.memberId,
+        daysOverdue: od, amount: fa, currency: this.data.settings.currency,
+        status: 'unpaid', createdAt: todayStr()
+      });
+    }
+    this.calcAvail(); return tx;
+  },
+
+  payFine: function(fid) {
+    var f = this.data.fines.find(function(x) { return x.id === fid; });
+    if (f) {
+      f.status = 'paid';
+      var tx = this.data.transactions.find(function(t) { return t.id === f.txId; });
+      if (tx) tx.fineStatus = 'paid';
+      this.save();
+    }
+  }
+};
+
+/* ============ LOGIN ============ */
+function doLogin() {
+  var pw = document.getElementById('pwInput').value;
+  var err = document.getElementById('loginErr');
+  err.style.display = 'none';
+
+  if (!pw) {
+    err.textContent = 'Enter password';
+    err.style.display = 'block';
+    return;
+  }
+
+  if (API.url) {
+    API.login('admin', {username: 'Admin', password: pw}).then(function(r) {
+      if (r && r.ok) {
+        return API.getAll().then(function(data) { if (data) DB.loadApi(data); enterApp(); });
+      }
+      if (r && !r.ok) { err.textContent = r.error || 'Wrong password'; err.style.display = 'block'; return; }
+      if (pw === 'Nus@2030' || pw === 'admin123') { enterApp(); return; }
+      err.textContent = 'Wrong password'; err.style.display = 'block';
+    });
+    return;
+  }
+
+  if (pw === 'Nus@2030' || pw === 'admin123') {
+    enterApp();
+    return;
+  }
+  err.textContent = 'Wrong password';
+  err.style.display = 'block';
+}
+
+function enterApp() {
+  document.getElementById('loginPage').style.display = 'none';
+  document.getElementById('appPage').style.display = 'block';
+  sessionStorage.setItem('nsl_auth', '1');
+  updSync();
+  goPage('dashboard');
+}
+
+function doLogout() {
+  document.getElementById('appPage').style.display = 'none';
+  document.getElementById('loginPage').style.display = 'flex';
+  document.getElementById('pwInput').value = '';
+  sessionStorage.removeItem('nsl_auth');
+  API.tk = '';
+  localStorage.removeItem('atk');
+}
+
+function updSync() {
+  var d = document.getElementById('statusDot');
+  var t = document.getElementById('statusTxt');
+  if (API.url) { d.className = 'dot dot-on'; t.textContent = 'Connected'; }
+  else { d.className = 'dot dot-off'; t.textContent = 'Local'; }
+}
+
+/* ============ NAVIGATION ============ */
+function goPage(v) {
+  document.querySelectorAll('.nav-item[data-v]').forEach(function(el) { el.classList.remove('on'); });
+  var el = document.querySelector('.nav-item[data-v="' + v + '"]');
+  if (el) el.classList.add('on');
+
+  var names = {dashboard:'Dashboard',books:'Books',members:'Members',transactions:'Issue & Return',classes:'Classes',fines:'Fines',reports:'Reports & Print',settings:'Settings'};
+  document.getElementById('pageTitle').textContent = names[v] || v;
+
+  var c = document.getElementById('content');
+  c.className = '';
+  void c.offsetWidth;
+  c.className = 'anim';
+
+  if (v === 'dashboard') pageDashboard();
+  else if (v === 'books') pageBooks();
+  else if (v === 'members') pageMembers();
+  else if (v === 'transactions') pageTransactions();
+  else if (v === 'classes') pageClasses();
+  else if (v === 'fines') pageFines();
+  else if (v === 'reports') pageReports();
+  else if (v === 'settings') pageSettings();
+}
+
+/* ============ DASHBOARD ============ */
+function pageDashboard() {
+  var totalBooks = DB.data.books.length;
+  var totalCopies = DB.data.books.reduce(function(s, b) { return s + Number(b.totalCopies); }, 0);
+  var availCopies = DB.data.books.reduce(function(s, b) { return s + Number(b.availableCopies); }, 0);
+  var totalMembers = DB.data.members.length;
+  var issued = DB.data.transactions.filter(function(t) { return t.status === 'issued'; }).length;
+  var overdue = DB.data.transactions.filter(function(t) { return t.status === 'issued' && t.dueDate < todayStr(); }).length;
+  var unpaidFines = DB.data.fines.filter(function(f) { return f.status === 'unpaid'; }).reduce(function(s, f) { return s + Number(f.amount); }, 0);
+  var recentTx = DB.data.transactions.slice().reverse().slice(0, 8);
+
+  var recentRows = recentTx.map(function(t) {
+    var stTag = t.status === 'issued' ? '<span class="tag tag-b">Issued</span>' : '<span class="tag tag-g">Returned</span>';
+    var dueTag = (t.status === 'issued' && t.dueDate < todayStr()) ? ' <span class="tag tag-r">Overdue</span>' : '';
+    return '<tr><td style="font-weight:600">' + esc(DB.bookTitle(t.bookId)) + '</td><td>' + esc(DB.memberName(t.memberId)) + '</td><td>' + fmtD(t.issueDate) + '</td><td>' + fmtD(t.dueDate) + dueTag + '</td><td>' + stTag + '</td></tr>';
+  }).join('');
+
+  document.getElementById('content').innerHTML =
+    '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:22px">' +
+      statCard('Book Titles', totalBooks, 'var(--primary)', 'book') +
+      statCard('Total Copies', totalCopies, 'var(--accent)', 'copy') +
+      statCard('Available', availCopies, 'var(--ok)', 'check') +
+      statCard('Members', totalMembers, '#6A1B9A', 'users') +
+      statCard('Currently Issued', issued, '#1565c0', 'exchange-alt') +
+      statCard('Overdue', overdue, 'var(--no)', 'exclamation-triangle') +
+      statCard('Unpaid Fines', money() + unpaidFines, 'var(--warn)', 'coins') +
+    '</div>' +
+    '<div class="card"><h3 style="font-size:1.05rem;font-weight:700;margin-bottom:12px">Recent Transactions</h3>' +
+    '<div style="overflow-x:auto"><table><thead><tr><th>Book</th><th>Member</th><th>Issued</th><th>Due</th><th>Status</th></tr></thead><tbody>' +
+    (recentRows || '<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--muted)">No transactions yet</td></tr>') +
+    '</tbody></table></div></div>';
+}
+
+/* ============ BOOKS PAGE ============ */
+function pageBooks(q) {
+  q = q || '';
+  var list = DB.data.books.filter(function(b) {
+    return !q || b.title.toLowerCase().indexOf(q.toLowerCase()) >= 0 || b.author.toLowerCase().indexOf(q.toLowerCase()) >= 0 || (b.category || '').toLowerCase().indexOf(q.toLowerCase()) >= 0;
+  });
+  var total = DB.data.books.reduce(function(s, b) { return s + Number(b.totalCopies); }, 0);
+  var avail = DB.data.books.reduce(function(s, b) { return s + Number(b.availableCopies); }, 0);
+
+  var rows = list.map(function(b) {
+    var ac = Number(b.availableCopies) > 0 ? 'var(--ok)' : 'var(--no)';
+    return '<tr><td style="font-weight:600">' + esc(b.title) + '</td><td>' + esc(b.author) + '</td><td><span class="tag tag-b">' + esc(b.category || '\u2014') + '</span></td><td>' + (b.isbn || '\u2014') + '</td><td>' + b.totalCopies + '</td><td style="color:' + ac + ';font-weight:700">' + b.availableCopies + '</td><td>' + fmtD(b.addedDate) + '</td><td class="noprint"><button class="btn btn-o btn-s" onclick="editBook(\'' + b.id + '\')"><i class="fas fa-pen"></i></button> <button class="btn btn-r btn-s" onclick="delItem(\'book\',\'' + b.id + '\')"><i class="fas fa-trash"></i></button></td></tr>';
+  }).join('');
+
+  document.getElementById('content').innerHTML =
+    '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px">' + statCard('Titles', DB.data.books.length, 'var(--primary)', 'book') + statCard('Copies', total, 'var(--accent)', 'copy') + statCard('Available', avail, 'var(--ok)', 'check') + '</div>' +
+    '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px" class="noprint"><button class="btn btn-p" onclick="editBook()"><i class="fas fa-plus"></i> Add Book</button><button class="btn btn-a" onclick="bulkUp(\'books\')"><i class="fas fa-upload"></i> Bulk Upload</button><div class="sbox" style="flex:1;min-width:180px"><i class="fas fa-search"></i><input style="padding-left:34px" placeholder="Search books..." value="' + esc(q) + '" oninput="pageBooks(this.value)"></div></div>' +
+    '<div style="background:var(--card);border-radius:12px;border:1px solid var(--border);overflow-x:auto"><table><thead><tr><th>Title</th><th>Author</th><th>Category</th><th>ISBN</th><th>Total</th><th>Available</th><th>Added</th><th class="noprint">Actions</th></tr></thead><tbody>' + (list.length ? rows : '<tr><td colspan="8" style="text-align:center;padding:32px;color:var(--muted)">No books found</td></tr>') + '</tbody></table></div>';
+}
+
+function editBook(id) {
+  var b = id ? DB.data.books.find(function(x) { return x.id === id; }) : null;
+  openDlg('<h3 style="font-size:1.2rem;font-weight:700;margin-bottom:16px">' + (b ? 'Edit' : 'Add') + ' Book</h3>' +
+    '<form onsubmit="event.preventDefault();saveBook(\'' + (id || '') + '\')">' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">' +
+    '<div class="field" style="grid-column:span 2"><label>Title *</label><input id="fTitle" value="' + (b ? esc(b.title) : '') + '" required></div>' +
+    '<div class="field"><label>Author *</label><input id="fAuth" value="' + (b ? esc(b.author) : '') + '" required></div>' +
+    '<div class="field"><label>ISBN</label><input id="fIsbn" value="' + (b ? esc(b.isbn || '') : '') + '"></div>' +
+    '<div class="field"><label>Category</label><input id="fCat" value="' + (b ? esc(b.category || '') : '') + '"></div>' +
+    '<div class="field"><label>Copies *</label><input id="fCpy" type="number" min="1" value="' + (b ? b.totalCopies : 1) + '" required></div>' +
+    '</div><div style="display:flex;gap:10px;margin-top:16px"><button type="submit" class="btn btn-p"><i class="fas fa-save"></i> Save</button><button type="button" class="btn btn-o" onclick="closeDlg()">Cancel</button></div></form>');
+}
+
+function saveBook(id) {
+  var v = {
+    title: document.getElementById('fTitle').value.trim(),
+    author: document.getElementById('fAuth').value.trim(),
+    isbn: document.getElementById('fIsbn').value.trim(),
+    category: document.getElementById('fCat').value.trim(),
+    totalCopies: Number(document.getElementById('fCpy').value)
+  };
+  if (!v.title || !v.author) { msg('Title and Author are required', 'err'); return; }
+  if (id) {
+    DB.updBook(id, v);
+    if (API.url) API.updBook(Object.assign({id: id}, v));
+    msg('Book updated');
+  } else {
+    var b = DB.addBook(v);
+    if (API.url) API.addBook(b);
+    msg('Book added');
+  }
+  closeDlg(); pageBooks();
+}
+
+/* ============ MEMBERS PAGE ============ */
+function pageMembers(q) {
+  q = q || '';
+  var list = DB.data.members.filter(function(m) {
+    return !q || m.name.toLowerCase().indexOf(q.toLowerCase()) >= 0 || (m.rollNo || '').indexOf(q) >= 0 || DB.className(m.classId).toLowerCase().indexOf(q.toLowerCase()) >= 0;
+  });
+  var rows = list.map(function(m) {
+    return '<tr><td style="font-weight:600">' + esc(m.name) + '</td><td><span class="tag tag-b">' + DB.className(m.classId) + '</span></td><td>' + esc(m.rollNo) + '</td><td>' + (m.phone || '\u2014') + '</td><td style="font-size:.84rem">' + (m.email || '\u2014') + '</td><td>' + fmtD(m.addedDate) + '</td><td class="noprint"><button class="btn btn-o btn-s" onclick="editMem(\'' + m.id + '\')"><i class="fas fa-pen"></i></button> <button class="btn btn-r btn-s" onclick="delItem(\'member\',\'' + m.id + '\')"><i class="fas fa-trash"></i></button></td></tr>';
+  }).join('');
+  document.getElementById('content').innerHTML =
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px">' + statCard('Members', DB.data.members.length, 'var(--ok)', 'users') + statCard('Classes', DB.data.classes.length, 'var(--primary)', 'chalkboard') + '</div>' +
+    '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px" class="noprint"><button class="btn btn-p" onclick="editMem()"><i class="fas fa-plus"></i> Add Member</button><button class="btn btn-a" onclick="bulkUp(\'members\')"><i class="fas fa-upload"></i> Bulk Upload</button><div class="sbox" style="flex:1;min-width:180px"><i class="fas fa-search"></i><input style="padding-left:34px" placeholder="Search members..." value="' + esc(q) + '" oninput="pageMembers(this.value)"></div></div>' +
+    '<div style="background:var(--card);border-radius:12px;border:1px solid var(--border);overflow-x:auto"><table><thead><tr><th>Name</th><th>Class</th><th>Roll No</th><th>Phone</th><th>Email</th><th>Added</th><th class="noprint">Actions</th></tr></thead><tbody>' + (list.length ? rows : '<tr><td colspan="7" style="text-align:center;padding:32px;color:var(--muted)">No members found</td></tr>') + '</tbody></table></div>';
+}
+
+function editMem(id) {
+  var m = id ? DB.data.members.find(function(x) { return x.id === id; }) : null;
+  var opts = DB.data.classes.map(function(c) { return '<option value="' + c.id + '"' + (m && m.classId === c.id ? ' selected' : '') + '>' + c.name + '</option>'; }).join('');
+  openDlg('<h3 style="font-size:1.2rem;font-weight:700;margin-bottom:16px">' + (m ? 'Edit' : 'Add') + ' Member</h3>' +
+    '<form onsubmit="event.preventDefault();saveMem(\'' + (id || '') + '\')">' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">' +
+    '<div class="field"><label>Name *</label><input id="fName" value="' + (m ? esc(m.name) : '') + '" required></div>' +
+    '<div class="field"><label>Class *</label><select id="fCls" required><option value="">Select Class</option>' + opts + '</select></div>' +
+    '<div class="field"><label>Roll No *</label><input id="fRoll" value="' + (m ? esc(m.rollNo || '') : '') + '" required></div>' +
+    '<div class="field"><label>Phone</label><input id="fPh" value="' + (m ? esc(m.phone || '') : '') + '"></div>' +
+    '<div class="field" style="grid-column:span 2"><label>Email</label><input id="fEm" type="email" value="' + (m ? esc(m.email || '') : '') + '"></div>' +
+    '</div><div style="display:flex;gap:10px;margin-top:16px"><button type="submit" class="btn btn-p"><i class="fas fa-save"></i> Save</button><button type="button" class="btn btn-o" onclick="closeDlg()">Cancel</button></div></form>');
+}
+
+function saveMem(id) {
+  var v = {
+    name: document.getElementById('fName').value.trim(),
+    classId: document.getElementById('fCls').value,
+    rollNo: document.getElementById('fRoll').value.trim(),
+    phone: document.getElementById('fPh').value.trim(),
+    email: document.getElementById('fEm').value.trim()
+  };
+  if (!v.name || !v.classId || !v.rollNo) { msg('Name, Class and Roll No are required', 'err'); return; }
+  if (id) {
+    DB.updMember(id, v);
+    if (API.url) API.updMember(Object.assign({id: id}, v));
+    msg('Member updated');
+  } else {
+    var m = DB.addMember(v);
+    if (API.url) API.addMember(m);
+    msg('Member added');
+  }
+  closeDlg(); pageMembers();
+}
+
+/* ============ DELETE ============ */
+function delItem(type, id) {
+  var label = type === 'book' ? 'this book' : type === 'member' ? 'this member' : 'this item';
+  openDlg('<h3 style="font-size:1.1rem;font-weight:700;margin-bottom:12px">Confirm Delete</h3><p style="margin-bottom:18px;color:var(--muted)">Are you sure you want to delete ' + label + '? This cannot be undone.</p><div style="display:flex;gap:10px"><button class="btn btn-r" onclick="confirmDel(\'' + type + '\',\'' + id + '\')"><i class="fas fa-trash"></i> Delete</button><button class="btn btn-o" onclick="closeDlg()">Cancel</button></div>');
+}
+
+function confirmDel(type, id) {
+  if (type === 'book') {
+    var issued = DB.data.transactions.some(function(t) { return t.bookId === id && t.status === 'issued'; });
+    if (issued) { msg('Cannot delete \u2014 book is currently issued', 'err'); closeDlg(); return; }
+    DB.rmBook(id); if (API.url) API.delBook(id); msg('Book deleted'); pageBooks();
+  } else if (type === 'member') {
+    var hasTx = DB.data.transactions.some(function(t) { return t.memberId === id && t.status === 'issued'; });
+    if (hasTx) { msg('Cannot delete \u2014 member has books issued', 'err'); closeDlg(); return; }
+    DB.rmMember(id); if (API.url) API.delMember(id); msg('Member deleted'); pageMembers();
+  } else if (type === 'class') {
+    var hasMem = DB.data.members.some(function(m) { return m.classId === id; });
+    if (hasMem) { msg('Cannot delete \u2014 class has members', 'err'); closeDlg(); return; }
+    DB.rmClass(id); if (API.url) API.delClass(id); msg('Class deleted'); pageClasses();
+  }
+  closeDlg();
+}
+
+/* ============ TRANSACTIONS (ISSUE & RETURN) ============ */
+function pageTransactions() {
+  var issuedList = DB.data.transactions.filter(function(t) { return t.status === 'issued'; });
+  var today = todayStr();
+
+  var issuedRows = issuedList.map(function(t) {
+    var od = t.dueDate < today;
+    return '<tr><td style="font-weight:600">' + esc(DB.bookTitle(t.bookId)) + '</td><td>' + esc(DB.memberName(t.memberId)) + '</td><td>' + fmtD(t.issueDate) + '</td><td>' + fmtD(t.dueDate) + '</td><td>' + (od ? '<span class="tag tag-r">Overdue</span>' : '<span class="tag tag-b">On Time</span>') + '</td><td class="noprint"><button class="btn btn-g btn-s" onclick="doReturn(\'' + t.id + '\')"><i class="fas fa-undo"></i> Return</button></td></tr>';
+  }).join('');
+
+  document.getElementById('content').innerHTML =
+    '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px">' +
+      statCard('Issued', issuedList.length, '#1565c0', 'exchange-alt') +
+      statCard('Overdue', issuedList.filter(function(t) { return t.dueDate < today; }).length, 'var(--no)', 'exclamation-triangle') +
+      statCard('Available Books', DB.data.books.reduce(function(s, b) { return s + Number(b.availableCopies); }, 0), 'var(--ok)', 'check') +
+    '</div>' +
+    '<div class="noprint" style="margin-bottom:20px"><button class="btn btn-p" onclick="dlgIssue()"><i class="fas fa-hand-holding"></i> Issue Book</button></div>' +
+    '<div class="card"><h3 style="font-size:1.05rem;font-weight:700;margin-bottom:12px">Currently Issued Books</h3>' +
+    '<div style="overflow-x:auto"><table><thead><tr><th>Book</th><th>Member</th><th>Issued On</th><th>Due Date</th><th>Status</th><th class="noprint">Action</th></tr></thead><tbody>' +
+    (issuedRows || '<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--muted)">No books currently issued</td></tr>') +
+    '</tbody></table></div></div>';
+}
+
+function dlgIssue() {
+  if (!DB.data.members.length) { msg('Add members first', 'err'); return; }
+  if (!DB.data.books.some(function(b) { return Number(b.availableCopies) > 0; })) { msg('No books available', 'err'); return; }
+
+  var memOpts = DB.data.members.map(function(m) { return '<option value="' + m.id + '">' + esc(m.name) + ' (' + DB.className(m.classId) + ' - ' + esc(m.rollNo) + ')</option>'; }).join('');
+  var bokOpts = DB.data.books.filter(function(b) { return Number(b.availableCopies) > 0; }).map(function(b) { return '<option value="' + b.id + '">' + esc(b.title) + ' (' + b.availableCopies + ' available)</option>'; }).join('');
+
+  openDlg('<h3 style="font-size:1.2rem;font-weight:700;margin-bottom:16px">Issue Book</h3>' +
+    '<form onsubmit="event.preventDefault();doIssue()">' +
+    '<div class="field"><label>Member *</label><select id="fMemId" required><option value="">Select Member</option>' + memOpts + '</select></div>' +
+    '<div class="field"><label>Book *</label><select id="fBokId" required><option value="">Select Book</option>' + bokOpts + '</select></div>' +
+    '<p style="font-size:.82rem;color:var(--muted);margin-bottom:14px">Due date: ' + fmtD(addD(todayStr(), DB.data.settings.issueDays)) + ' (' + DB.data.settings.issueDays + ' days)</p>' +
+    '<div style="display:flex;gap:10px"><button type="submit" class="btn btn-p"><i class="fas fa-check"></i> Issue</button><button type="button" class="btn btn-o" onclick="closeDlg()">Cancel</button></div></form>');
+}
+
+function doIssue() {
+  var mid = document.getElementById('fMemId').value;
+  var bid = document.getElementById('fBokId').value;
+  if (!mid || !bid) { msg('Select member and book', 'err'); return; }
+  var tx = DB.issueBook(bid, mid);
+  if (!tx) { msg('Book not available', 'err'); return; }
+  if (API.url) API.addTx(tx);
+  msg('Book issued successfully');
+  closeDlg(); pageTransactions();
+}
+
+function doReturn(tid) {
+  var tx = DB.returnBook(tid);
+  if (!tx) { msg('Could not return book', 'err'); return; }
+  if (API.url) API.updTx(tx);
+  if (tx.fineAmount > 0) { msg('Book returned. Fine: ' + money() + tx.fineAmount, 'err'); }
+  else { msg('Book returned successfully'); }
+  pageTransactions();
+}
+
+/* ============ CLASSES PAGE ============ */
+function pageClasses() {
+  var rows = DB.data.classes.map(function(c) {
+    var cnt = DB.data.members.filter(function(m) { return m.classId === c.id; }).length;
+    return '<tr><td style="font-weight:600">' + esc(c.name) + '</td><td>' + cnt + ' member' + (cnt !== 1 ? 's' : '') + '</td><td class="noprint"><button class="btn btn-o btn-s" onclick="editClass(\'' + c.id + '\')"><i class="fas fa-pen"></i></button> <button class="btn btn-r btn-s" onclick="delItem(\'class\',\'' + c.id + '\')"><i class="fas fa-trash"></i></button></td></tr>';
+  }).join('');
+
+  document.getElementById('content').innerHTML =
+    '<div style="margin-bottom:18px" class="noprint"><button class="btn btn-p" onclick="editClass()"><i class="fas fa-plus"></i> Add Class</button></div>' +
+    '<div style="background:var(--card);border-radius:12px;border:1px solid var(--border);overflow-x:auto"><table><thead><tr><th>Class Name</th><th>Members</th><th class="noprint">Actions</th></tr></thead><tbody>' +
+    (rows || '<tr><td colspan="3" style="text-align:center;padding:24px;color:var(--muted)">No classes</td></tr>') +
+    '</tbody></table></div>';
+}
+
+function editClass(id) {
+  var c = id ? DB.data.classes.find(function(x) { return x.id === id; }) : null;
+  openDlg('<h3 style="font-size:1.2rem;font-weight:700;margin-bottom:16px">' + (c ? 'Edit' : 'Add') + ' Class</h3>' +
+    '<form onsubmit="event.preventDefault();saveClass(\'' + (id || '') + '\')">' +
+    '<div class="field"><label>Class Name *</label><input id="fClsName" value="' + (c ? esc(c.name) : '') + '" required></div>' +
+    '<div style="display:flex;gap:10px"><button type="submit" class="btn btn-p"><i class="fas fa-save"></i> Save</button><button type="button" class="btn btn-o" onclick="closeDlg()">Cancel</button></div></form>');
+}
+
+function saveClass(id) {
+  var name = document.getElementById('fClsName').value.trim();
+  if (!name) { msg('Class name is required', 'err'); return; }
+  if (id) {
+    var c = DB.data.classes.find(function(x) { return x.id === id; });
+    if (c) c.name = name;
+    DB.save(); msg('Class updated');
+  } else {
+    var nc = DB.addClass({name: name});
+    if (API.url) API.addClass(nc);
+    msg('Class added');
+  }
+  closeDlg(); pageClasses();
+}
+
+/* ============ FINES PAGE ============ */
+function pageFines() {
+  var unpaid = DB.data.fines.filter(function(f) { return f.status === 'unpaid'; });
+  var paid = DB.data.fines.filter(function(f) { return f.status === 'paid'; });
+  var totalUnpaid = unpaid.reduce(function(s, f) { return s + Number(f.amount); }, 0);
+  var totalPaid = paid.reduce(function(s, f) { return s + Number(f.amount); }, 0);
+
+  var unpaidRows = unpaid.map(function(f) {
+    return '<tr><td style="font-weight:600">' + esc(DB.memberName(f.memberId)) + '</td><td>' + esc(DB.bookTitle(f.bookId)) + '</td><td>' + f.daysOverdue + ' days</td><td style="font-weight:700;color:var(--no)">' + money() + f.amount + '</td><td>' + fmtD(f.createdAt) + '</td><td class="noprint"><button class="btn btn-g btn-s" onclick="payFine(\'' + f.id + '\')"><i class="fas fa-check"></i> Mark Paid</button></td></tr>';
+  }).join('');
+
+  var paidRows = paid.map(function(f) {
+    return '<tr><td>' + esc(DB.memberName(f.memberId)) + '</td><td>' + esc(DB.bookTitle(f.bookId)) + '</td><td>' + f.daysOverdue + ' days</td><td>' + money() + f.amount + '</td><td>' + fmtD(f.createdAt) + '</td><td><span class="tag tag-g">Paid</span></td></tr>';
+  }).join('');
+
+  document.getElementById('content').innerHTML =
+    '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:18px">' +
+      statCard('Unpaid Fines', unpaid.length, 'var(--no)', 'exclamation-circle') +
+      statCard('Total Due', money() + totalUnpaid, 'var(--warn)', 'coins') +
+      statCard('Collected', money() + totalPaid, 'var(--ok)', 'check-circle') +
+    '</div>' +
+    '<div class="card" style="margin-bottom:18px"><h3 style="font-size:1.05rem;font-weight:700;margin-bottom:12px">Unpaid Fines</h3>' +
+    '<div style="overflow-x:auto"><table><thead><tr><th>Member</th><th>Book</th><th>Overdue</th><th>Amount</th><th>Date</th><th class="noprint">Action</th></tr></thead><tbody>' +
+    (unpaidRows || '<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--muted)">No unpaid fines</td></tr>') +
+    '</tbody></table></div></div>' +
+    '<div class="card"><h3 style="font-size:1.05rem;font-weight:700;margin-bottom:12px">Payment History</h3>' +
+    '<div style="overflow-x:auto"><table><thead><tr><th>Member</th><th>Book</th><th>Overdue</th><th>Amount</th><th>Date</th><th>Status</th></tr></thead><tbody>' +
+    (paidRows || '<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--muted)">No payments yet</td></tr>') +
+    '</tbody></table></div></div>';
+}
+
+function payFine(fid) {
+  DB.payFine(fid);
+  var f = DB.data.fines.find(function(x) { return x.id === fid; });
+  if (API.url && f) API.updFine(f);
+  msg('Fine marked as paid'); pageFines();
+}
+
+/* ============ REPORTS PAGE ============ */
+function pageReports() {
+  document.getElementById('content').innerHTML =
+    '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:22px" class="no-print">' +
+      rptCard('Book Register', 'Complete list of all books', 'fa-book', 'genBookReport()') +
+      rptCard('Member Directory', 'All library members by class', 'fa-users', 'genMemberReport()') +
+      rptCard('Issue Register', 'All issue and return records', 'fa-exchange-alt', 'genTxReport()') +
+      rptCard('Fine Report', 'Unpaid and collected fines', 'fa-coins', 'genFineReport()') +
+      rptCard('Overdue Report', 'Books past their due date', 'fa-exclamation-triangle', 'genOverdueReport()') +
+      rptCard('Class-wise Report', 'Books issued per class', 'fa-chalkboard', 'genClassReport()') +
+    '</div>' +
+    '<div id="reportOutput"></div>';
+}
+
+function rptCard(title, desc, icon, fn) {
+  return '<div class="card" style="cursor:pointer" onclick="' + fn + '"><div style="display:flex;align-items:center;gap:14px"><div style="width:48px;height:48px;border-radius:12px;background:var(--primary);display:flex;align-items:center;justify-content:center"><i class="fas ' + icon + ' text-white" style="font-size:1.1rem"></i></div><div><h4 style="font-size:1rem;font-weight:700">' + title + '</h4><p style="font-size:.82rem;color:var(--muted)">' + desc + '</p></div></div></div>';
+}
+
+/* Clean print-ready report shell - header only prints ONCE at top */
+function reportShell(title, content) {
+  return '<div class="report-wrap" id="reportPrintArea" style="margin-bottom:18px">' +
+    '<div class="rpt-header" style="text-align:center;margin-bottom:24px;padding-bottom:16px;border-bottom:2px solid var(--primary)">' +
+      '<h2 style="font-size:1.5rem;font-weight:800;color:var(--primary);margin-bottom:2px">Nusrath School Library</h2>' +
+      '<h3 style="font-size:1.15rem;font-weight:600;margin-top:4px;color:var(--fg)">' + title + '</h3>' +
+      '<p style="font-size:.8rem;color:var(--muted);margin-top:4px">Generated on ' + fmtD(todayStr()) + '</p>' +
+    '</div>' +
+    content +
+  '</div>' +
+  '<div class="no-print" style="display:flex;gap:10px;margin-top:14px">' +
+    '<button class="btn btn-p" onclick="printReport()"><i class="fas fa-print"></i> Print</button>' +
+    '<button class="btn btn-a" onclick="pdfReport()"><i class="fas fa-file-pdf"></i> Download PDF</button>' +
+    '<button class="btn btn-o" onclick="pageReports()"><i class="fas fa-arrow-left"></i> Back to Reports</button>' +
+  '</div>';
+}
+
+function genBookReport() {
+  var rows = DB.data.books.map(function(b) { return '<tr><td>' + esc(b.title) + '</td><td>' + esc(b.author) + '</td><td>' + esc(b.category || '\u2014') + '</td><td>' + (b.isbn || '\u2014') + '</td><td style="text-align:center">' + b.totalCopies + '</td><td style="text-align:center">' + b.availableCopies + '</td></tr>'; }).join('');
+  document.getElementById('reportOutput').innerHTML = reportShell('Book Register', '<table><thead><tr><th>Title</th><th>Author</th><th>Category</th><th>ISBN</th><th style="text-align:center">Total</th><th style="text-align:center">Available</th></tr></thead><tbody>' + rows + '</tbody></table>');
+  document.querySelector('.no-print .btn-o').scrollIntoView({behavior:'smooth', block:'end'});
+}
+
+function genMemberReport() {
+  var rows = DB.data.members.map(function(m) { return '<tr><td>' + esc(m.name) + '</td><td>' + DB.className(m.classId) + '</td><td>' + esc(m.rollNo) + '</td><td>' + (m.phone || '\u2014') + '</td></tr>'; }).join('');
+  document.getElementById('reportOutput').innerHTML = reportShell('Member Directory', '<table><thead><tr><th>Name</th><th>Class</th><th>Roll No</th><th>Phone</th></tr></thead><tbody>' + rows + '</tbody></table>');
+}
+
+function genTxReport() {
+  var rows = DB.data.transactions.slice().reverse().map(function(t) { return '<tr><td>' + esc(DB.bookTitle(t.bookId)) + '</td><td>' + esc(DB.memberName(t.memberId)) + '</td><td>' + fmtD(t.issueDate) + '</td><td>' + fmtD(t.dueDate) + '</td><td>' + (t.status === 'issued' ? 'Issued' : 'Returned') + '</td><td>' + (t.returnDate ? fmtD(t.returnDate) : '\u2014') + '</td></tr>'; }).join('');
+  document.getElementById('reportOutput').innerHTML = reportShell('Issue & Return Register', '<table><thead><tr><th>Book</th><th>Member</th><th>Issued</th><th>Due</th><th>Status</th><th>Returned</th></tr></thead><tbody>' + rows + '</tbody></table>');
+}
+
+function genFineReport() {
+  var rows = DB.data.fines.map(function(f) { return '<tr><td>' + esc(DB.memberName(f.memberId)) + '</td><td>' + esc(DB.bookTitle(f.bookId)) + '</td><td style="text-align:center">' + f.daysOverdue + '</td><td style="text-align:right">' + money() + f.amount + '</td><td>' + (f.status === 'paid' ? 'Paid' : 'Unpaid') + '</td></tr>'; }).join('');
+  document.getElementById('reportOutput').innerHTML = reportShell('Fine Report', '<table><thead><tr><th>Member</th><th>Book</th><th style="text-align:center">Days Overdue</th><th style="text-align:right">Amount</th><th>Status</th></tr></thead><tbody>' + rows + '</tbody></table>');
+}
+
+function genOverdueReport() {
+  var today = todayStr();
+  var overdue = DB.data.transactions.filter(function(t) { return t.status === 'issued' && t.dueDate < today; });
+  var rows = overdue.map(function(t) { var d = diffD(t.dueDate, today); return '<tr><td>' + esc(DB.bookTitle(t.bookId)) + '</td><td>' + esc(DB.memberName(t.memberId)) + '</td><td>' + fmtD(t.dueDate) + '</td><td style="text-align:center;color:var(--no);font-weight:700">' + d + '</td><td style="text-align:right">' + money() + (d * Number(DB.data.settings.finePerDay)) + '</td></tr>'; }).join('');
+  document.getElementById('reportOutput').innerHTML = reportShell('Overdue Report', '<table><thead><tr><th>Book</th><th>Member</th><th>Due Date</th><th style="text-align:center">Days Overdue</th><th style="text-align:right">Est. Fine</th></tr></thead><tbody>' + (rows || '<tr><td colspan="5" style="text-align:center;padding:20px">No overdue books</td></tr>') + '</tbody></table>');
+}
+
+function genClassReport() {
+  var rows = DB.data.classes.map(function(c) {
+    var mems = DB.data.members.filter(function(m) { return m.classId === c.id; });
+    var issued = DB.data.transactions.filter(function(t) { return t.status === 'issued' && mems.some(function(m) { return m.id === t.memberId; }); }).length;
+    return '<tr><td>' + esc(c.name) + '</td><td style="text-align:center">' + mems.length + '</td><td style="text-align:center">' + issued + '</td></tr>';
+  }).join('');
+  document.getElementById('reportOutput').innerHTML = reportShell('Class-wise Report', '<table><thead><tr><th>Class</th><th style="text-align:center">Members</th><th style="text-align:center">Books Issued</th></tr></thead><tbody>' + rows + '</tbody></table>');
+}
+
+function printReport() { window.print(); }
+
+function pdfReport() {
+  var el = document.getElementById('reportPrintArea');
+  if (!el) { msg('Generate a report first', 'err'); return; }
+  html2pdf().set({margin: 10, filename: 'Nusrath_Library_Report.pdf', image: {type: 'jpeg', quality: 0.98}, html2canvas: {scale: 2}, jsPDF: {unit: 'mm', format: 'a4', orientation: 'portrait'}}).from(el).save();
+}
+
+/* ============ SETTINGS PAGE ============ */
+function pageSettings() {
+  var s = DB.data.settings;
+
+  /* The secret tap area: click "Library Settings" heading 9 times to reveal hidden sections */
+  var secretHint = secretUnlocked ? '<span style="font-size:.7rem;color:var(--accent);margin-left:8px;font-weight:400">[Developer Mode]</span>' : '';
+
+  var html =
+    '<div class="card" style="max-width:560px">' +
+      '<h3 id="settingsTitle" class="secret-tap" style="font-size:1.1rem;font-weight:700;margin-bottom:18px;cursor:default;user-select:none;-webkit-user-select:none">Library Settings' + secretHint + '</h3>' +
+      '<form onsubmit="event.preventDefault();saveSettings()">' +
+        '<div class="field"><label>Currency Symbol</label><input id="sCur" value="' + esc(s.currency) + '" style="max-width:100px"></div>' +
+        '<div class="field"><label>Fine Per Day (' + esc(s.currency) + ')</label><input id="sFine" type="number" min="0" step="0.5" value="' + s.finePerDay + '" style="max-width:150px"></div>' +
+        '<div class="field"><label>Issue Period (days)</label><input id="sDays" type="number" min="1" value="' + s.issueDays + '" style="max-width:150px"></div>' +
+        '<div style="display:flex;gap:10px;margin-top:8px"><button type="submit" class="btn btn-p"><i class="fas fa-save"></i> Save Settings</button></div>' +
+      '</form>' +
+    '</div>';
+
+  /* Hidden sections - only visible after 9 taps on "Library Settings" heading */
+  if (secretUnlocked) {
+    /* Alees Server Sync section - password protected */
+    var sheetsSection = '';
+    if (sheetsUnlocked) {
+      sheetsSection =
+        '<p style="font-size:.84rem;color:var(--muted);margin-bottom:14px">Connected to Google Apps Script Web App for cloud sync.</p>' +
+        '<div class="field"><label>API URL</label><input id="sApiUrl" value="' + esc(API.url) + '" placeholder="https://script.google.com/..."></div>' +
+        '<div style="display:flex;gap:10px;margin-top:8px"><button class="btn btn-p" onclick="connectApi()"><i class="fas fa-plug"></i> Connect</button>' +
+        (API.url ? '<button class="btn btn-o" onclick="disconnectApi()"><i class="fas fa-times"></i> Disconnect</button>' : '') +
+        '<button class="btn btn-o" onclick="lockSheets()" style="margin-left:auto"><i class="fas fa-lock"></i> Lock</button></div>';
+    } else {
+      sheetsSection =
+        '<div style="text-align:center;padding:24px">' +
+          '<i class="fas fa-lock" style="font-size:2rem;color:var(--muted);margin-bottom:12px"></i>' +
+          '<p style="font-size:.9rem;color:var(--muted);margin-bottom:16px">Sync settings are locked. Enter password to unlock.</p>' +
+          '<button class="btn btn-a" onclick="unlockSheets()"><i class="fas fa-unlock"></i> Unlock</button>' +
+        '</div>';
+    }
+
+    html +=
+      '<div class="card" style="max-width:560px;margin-top:18px">' +
+        '<h3 style="font-size:1.1rem;font-weight:700;margin-bottom:18px"><i class="fas fa-cloud" style="color:var(--accent);margin-right:6px"></i>Alees Server Sync</h3>' +
+        sheetsSection +
+      '</div>';
+
+    /* Data Management section */
+    html +=
+      '<div class="card" style="max-width:560px;margin-top:18px">' +
+        '<h3 style="font-size:1.1rem;font-weight:700;margin-bottom:18px"><i class="fas fa-database" style="color:var(--accent);margin-right:6px"></i>Data Management</h3>' +
+        '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
+          '<button class="btn btn-a" onclick="exportData()"><i class="fas fa-download"></i> Export All Data</button>' +
+          '<button class="btn btn-o" onclick="document.getElementById(\'importFile\').click()"><i class="fas fa-upload"></i> Import Data</button>' +
+          '<input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">' +
+          '<button class="btn btn-r" onclick="resetData()"><i class="fas fa-exclamation-triangle"></i> Reset All Data</button>' +
+        '</div>' +
+      '</div>';
+
+    /* Hide developer mode button */
+    html +=
+      '<div style="max-width:560px;margin-top:14px;text-align:right">' +
+        '<button class="btn btn-o btn-s" onclick="lockDeveloper()" style="font-size:.75rem;color:var(--muted)"><i class="fas fa-eye-slash"></i> Hide Developer Options</button>' +
+      '</div>';
+  }
+
+  document.getElementById('content').innerHTML = html;
+
+  /* Attach the secret tap handler to the "Library Settings" heading */
+  var titleEl = document.getElementById('settingsTitle');
+  if (titleEl) {
+    titleEl.addEventListener('click', function() {
+      if (secretUnlocked) return; /* already unlocked */
+      secretTapCount++;
+      clearTimeout(secretTapTimer);
+      secretTapTimer = setTimeout(function() { secretTapCount = 0; }, 2500);
+      if (secretTapCount >= 9) {
+        secretTapCount = 0;
+        secretUnlocked = true;
+        msg('Developer options unlocked', 'inf');
+        pageSettings(); /* re-render */
+      }
+    });
+  }
+}
+
+/* Unlock Alees Server Sync with password */
+function unlockSheets() {
+  openDlg(
+    '<h3 style="font-size:1.15rem;font-weight:700;margin-bottom:16px"><i class="fas fa-lock" style="color:var(--accent);margin-right:6px"></i>Unlock Sync Settings</h3>' +
+    '<p style="font-size:.84rem;color:var(--muted);margin-bottom:16px">Enter the sync password to access Google Sheets connection settings.</p>' +
+    '<div class="field"><label>Password</label><input id="unlockPwInput" type="password" placeholder="Enter sync password" onkeydown="if(event.key===\'Enter\'){event.preventDefault();checkUnlockPw()}"></div>' +
+    '<div style="display:flex;gap:10px">' +
+      '<button class="btn btn-p" onclick="checkUnlockPw()"><i class="fas fa-unlock"></i> Unlock</button>' +
+      '<button class="btn btn-o" onclick="closeDlg()">Cancel</button>' +
+    '</div>'
+  );
+  /* Focus the password field */
+  setTimeout(function() { var inp = document.getElementById('unlockPwInput'); if (inp) inp.focus(); }, 200);
+}
+
+function checkUnlockPw() {
+  var pw = document.getElementById('unlockPwInput').value;
+  if (pw === 'Alees123') {
+    sheetsUnlocked = true;
+    closeDlg();
+    msg('Sync settings unlocked');
+    pageSettings();
+  } else {
+    msg('Wrong password', 'err');
+    var inp = document.getElementById('unlockPwInput');
+    if (inp) { inp.value = ''; inp.focus(); inp.style.animation = 'shake .3s'; setTimeout(function() { inp.style.animation = ''; }, 300); }
+  }
+}
+
+/* Lock the sheets section again */
+function lockSheets() {
+  sheetsUnlocked = false;
+  msg('Sync settings locked');
+  pageSettings();
+}
+
+/* Hide developer options */
+function lockDeveloper() {
+  secretUnlocked = false;
+  sheetsUnlocked = false;
+  msg('Developer options hidden');
+  pageSettings();
+}
+
+function saveSettings() {
+  DB.data.settings.currency = document.getElementById('sCur').value || '\u20B9';
+  DB.data.settings.finePerDay = Number(document.getElementById('sFine').value) || 2;
+  DB.data.settings.issueDays = Number(document.getElementById('sDays').value) || 14;
+  DB.save();
+  if (API.url) API.saveCfg(DB.data.settings);
+  msg('Settings saved');
+}
+
+function connectApi() {
+  var url = document.getElementById('sApiUrl').value.trim();
+  if (!url) { msg('Enter an API URL', 'err'); return; }
+  API.url = url; localStorage.setItem('nsl_api', url);
+  updSync(); msg('API URL saved. Sync will activate on next login.', 'inf');
+}
+
+function disconnectApi() {
+  API.url = ''; API.tk = '';
+  localStorage.removeItem('nsl_api'); localStorage.removeItem('atk');
+  updSync(); msg('Disconnected from API'); pageSettings();
+}
+
+function exportData() {
+  var blob = new Blob([JSON.stringify(DB.data, null, 2)], {type: 'application/json'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'nusrath_library_backup_' + todayStr() + '.json';
+  a.click(); msg('Data exported');
+}
+
+function importData(e) {
+  var file = e.target.files[0]; if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(ev) {
+    try { var d = JSON.parse(ev.target.result); DB.data = d; DB.calcAvail(); DB.save(); msg('Data imported successfully'); goPage('dashboard'); }
+    catch(err) { msg('Invalid file format', 'err'); }
+  };
+  reader.readAsText(file);
+}
+
+function resetData() {
+  openDlg('<h3 style="font-size:1.1rem;font-weight:700;margin-bottom:12px;color:var(--no)">Reset All Data</h3><p style="margin-bottom:18px;color:var(--muted)">This will delete ALL books, members, transactions, and fines. This cannot be undone.</p><div style="display:flex;gap:10px"><button class="btn btn-r" onclick="DB.seed();closeDlg();msg(\'Data reset complete\');goPage(\'dashboard\')"><i class="fas fa-trash"></i> Reset Everything</button><button class="btn btn-o" onclick="closeDlg()">Cancel</button></div>');
+}
+
+/* ============ BULK UPLOAD ============ */
+function bulkUp(type) {
+  var fields = type === 'books' ? 'title, author, isbn, category, totalCopies' : 'name, class, rollNo, phone, email';
+  openDlg('<h3 style="font-size:1.2rem;font-weight:700;margin-bottom:12px">Bulk Upload ' + (type === 'books' ? 'Books' : 'Members') + '</h3>' +
+    '<p style="font-size:.84rem;color:var(--muted);margin-bottom:14px">Upload a CSV file with columns: <strong>' + fields + '</strong></p>' +
+    '<div class="field"><label>CSV File</label><input type="file" id="csvFile" accept=".csv,.txt"></div>' +
+    '<div style="display:flex;gap:10px"><button class="btn btn-p" onclick="doBulkUp(\'' + type + '\')"><i class="fas fa-upload"></i> Upload</button><button class="btn btn-o" onclick="closeDlg()">Cancel</button></div>' +
+    '<div id="bulkPreview"></div>');
+}
+
+function doBulkUp(type) {
+  var file = document.getElementById('csvFile').files[0];
+  if (!file) { msg('Select a CSV file', 'err'); return; }
+  var reader = new FileReader();
+  reader.onload = function(ev) {
+    var rows = csvParse(ev.target.result);
+    if (!rows.length) { msg('No valid data found in CSV', 'err'); return; }
+    if (type === 'books') {
+      var added = 0, skipped = 0;
+      rows.forEach(function(row) {
+        var n = normBok(row); if (!n.title) { skipped++; return; }
+        var b = DB.addBook(n); if (API.url) API.addBook(b); added++;
+      });
+      msg(added + ' books added' + (skipped ? ', ' + skipped + ' skipped' : '')); pageBooks();
+    } else {
+      var added = 0, skipped = 0;
+      rows.forEach(function(row) {
+        var n = normMem(row); if (!n.name) { skipped++; return; }
+        n.classId = findClassId(n.classId);
+        if (!n.classId && DB.data.classes.length) n.classId = DB.data.classes[0].id;
+        var m = DB.addMember(n); if (API.url) API.addMember(m); added++;
+      });
+      msg(added + ' members added' + (skipped ? ', ' + skipped + ' skipped' : '')); pageMembers();
+    }
+    closeDlg();
+  };
+  reader.readAsText(file);
+}
+
+/* ============ INITIALIZATION ============ */
+(function init() {
+  /* Load database */
+  DB.load();
+
+  /* Restore API URL */
+  var savedApi = localStorage.getItem('nsl_api');
+  if (savedApi) API.url = savedApi;
+
+  /* Restore API token */
+  var savedTk = localStorage.getItem('atk');
+  if (savedTk) API.tk = savedTk;
+
+  /* Date display */
+  try {
+    document.getElementById('dateStr').textContent = new Date().toLocaleDateString('en-IN', {weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'});
+  } catch(e) {}
+
+  /* Password toggle button */
+  document.getElementById('pwToggleBtn').addEventListener('click', function() {
+    var inp = document.getElementById('pwInput');
+    var eye = document.getElementById('pwEye');
+    if (inp.type === 'password') {
+      inp.type = 'text';
+      eye.className = 'fas fa-eye-slash';
+    } else {
+      inp.type = 'password';
+      eye.className = 'fas fa-eye';
+    }
+  });
+
+  /* Login button */
+  document.getElementById('loginBtn').addEventListener('click', function() { doLogin(); });
+
+  /* Menu toggle */
+  document.getElementById('menuBtn').addEventListener('click', function() {
+    var s = document.getElementById('sidebarEl');
+    var m = document.getElementById('mainEl');
+    if (innerWidth <= 768) s.classList.toggle('mob');
+    else { s.classList.toggle('hide'); m.classList.toggle('wide'); }
+  });
+
+  /* Logout button */
+  document.getElementById('logoutBtn').addEventListener('click', function() { doLogout(); });
+
+  /* Modal background click to close */
+  document.getElementById('modalBg').addEventListener('click', function(e) {
+    if (e.target === this) closeDlg();
+  });
+
+  /* Navigation items */
+  document.querySelectorAll('.nav-item[data-v]').forEach(function(el) {
+    el.addEventListener('click', function() {
+      if (innerWidth <= 768) document.getElementById('sidebarEl').classList.remove('mob');
+      goPage(el.getAttribute('data-v'));
+    });
+  });
+
+  /* Auto-login if session exists */
+  if (sessionStorage.getItem('nsl_auth') === '1') {
+    enterApp();
+  }
+})();
+</script>
+</body>
+</html>
